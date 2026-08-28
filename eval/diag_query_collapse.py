@@ -63,7 +63,7 @@ def main():
     ap.add_argument("--model_cfg", default="configs/sam2.1_hiera_s.yaml")
     ap.add_argument("--mask_decoder_depth", type=int, default=4)
     ap.add_argument("--out_dir", default="results/libero_cpu_diag")
-    ap.add_argument("--n_src", type=int, default=2, help="unique source frames")
+    ap.add_argument("--n_src", type=int, default=1, help="unique source frames (1 is enough for collapse)")
     ap.add_argument("--cell_px", type=int, default=128, help="grid for unique-cell count (1024 scale)")
     args = ap.parse_args()
 
@@ -82,7 +82,9 @@ def main():
         shutil.copy(os.path.join(args.frames_dir, name), os.path.join(clip, f"{i:05d}.jpg"))
 
     T = args.n_src
-    progress_order = [0, 0, 0] + list(range(T))
+    # Init-frame sampling only needs frame 0. Skip official padding so CPU
+    # never enters the maskmem bf16 path.
+    progress_order = list(range(T))
     print(f"clip {T} frames, progress_order={progress_order}", flush=True)
 
     _patch_torch_hub_local()
@@ -122,12 +124,10 @@ def main():
                 f"pts={None if pts is None else tuple(pts.shape)}",
                 flush=True,
             )
-            # skip 3 padding copies of frame 0
-            if n_yield == 4:
-                first_logits = logits.float().cpu()
-                first_eious = eious.float().cpu().numpy()
-                init_pts = pts.detach().float().cpu().numpy()[0]  # [K, 2]
-                break
+            first_logits = logits.float().cpu()
+            first_eious = eious.float().cpu().numpy()
+            init_pts = pts.detach().float().cpu().numpy()[0]  # [K, 2]
+            break
 
     print(f"propagate {n_yield} yields in {time.time() - t1:.1f}s", flush=True)
     if first_logits is None or init_pts is None:
