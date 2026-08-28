@@ -14,7 +14,10 @@ from tqdm import tqdm
 from sam2.modeling.sam2_query_iou_base import NO_OBJ_SCORE, SAM2QueryIoUBase
 from sam2.utils.misc import concat_points, fill_holes_in_mask_scores, load_video_frames
 
-from detectron2.structures import Boxes, ImageList, Instances, BitMasks
+try:
+    from detectron2.structures import Boxes, ImageList, Instances, BitMasks
+except ImportError:  # eval-only environments do not need detectron2
+    Boxes = ImageList = Instances = BitMasks = None
 
 
 class SAM2VideoQueryIoUPredictor(SAM2QueryIoUBase):
