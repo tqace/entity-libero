@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environments
+venv/
+env/
+build/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+
+# PyTorch
+*.pth
+*.pt
+
+# Data
+datasets/VIPSeg_*
+datasets/coco
+datasets/libero10_frames
+
+# Results
+outputs/
+checkpoints/
+output/
+results/
+
+# OS
+.DS_Store 
